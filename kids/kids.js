@@ -1,5 +1,6 @@
 import AppError from "../utils/app-error.js";
 import createSupabaseClient from "../utils/create-supabase-client.js";
+import { findConfirmedKid, registerCall } from "./calls-service.js";
 
 export async function addKid(req, res, next) {
     const full_name = req.body.full_name;
@@ -54,22 +55,13 @@ export async function getAllKids(req, res, next) {
 
 export async function callKid(req, res, next) {
     const kidId = Number(req.params.id);
-    const client = await createSupabaseClient();
 
-    const { data, error } = await client
-        .from("kids")
-        .select("id")
-        .eq("id", kidId)
-        .eq("is_confirmed", true)
-        .maybeSingle();
-
-    if (error) {
-        throw new AppError("Failed while fetching kid", 500, error);
-    }
-
-    if (!data) {
+    const kid = await findConfirmedKid(kidId);
+    if (!kid) {
         throw new AppError("No confirmed kid matches this id", 404);
     }
 
-    return res.json({ ok: true });
+    const call = await registerCall({ userId: req.user.id, kidId });
+
+    return res.json({ ok: true, call });
 }
