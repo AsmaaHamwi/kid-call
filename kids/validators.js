@@ -42,3 +42,17 @@ export function validateGetKidsOf(req, res, next){
 
     next();
 }
+
+export function numericIdParam(paramName = "id") {
+    const schema = Joi.number().integer().min(1).required();
+
+    return function (req, res, next) {
+        const { error } = schema.validate(req.params[paramName]);
+
+        if (error) {
+            throw new AppError(`Route parameter '${paramName}' must be a positive integer`, 400, error);
+        }
+
+        next();
+    };
+}
