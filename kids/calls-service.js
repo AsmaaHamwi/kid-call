@@ -36,3 +36,20 @@ export async function registerCall({ userId, kidId }) {
 
     return activeInsert.data;
 }
+
+export async function markKidConfirmed(kidId) {
+    const client = await createSupabaseClient();
+
+    const { data, error } = await client
+        .from("kids")
+        .update({ is_confirmed: true })
+        .eq("id", kidId)
+        .select()
+        .maybeSingle();
+
+    if (error) {
+        throw new AppError("Failed while confirming kid", 500, error);
+    }
+
+    return data;
+}
