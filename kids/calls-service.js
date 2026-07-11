@@ -29,5 +29,10 @@ export async function registerCall({ userId, kidId }) {
         throw new AppError("Failed while registering the call", 500, activeInsert.error);
     }
 
+    const logInsert = await client.from("call_logs").insert(record);
+    if (logInsert.error) {
+        throw new AppError("Failed while writing call history", 500, logInsert.error);
+    }
+
     return activeInsert.data;
 }
